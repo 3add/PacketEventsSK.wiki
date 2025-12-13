@@ -1,1 +1,1 @@
-Welcome to the PacketEventsSK wiki!
+What are packets? Packets are payloads of information sent between a client (in this case your minecraft window) and a server (the paper server hosting the server with plugins). PacketEventsSK gives developers the ability to manipulate these packets to allow you full control of your minecraft server.

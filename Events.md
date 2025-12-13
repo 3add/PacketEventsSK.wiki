@@ -10,7 +10,7 @@ Async threads are an asynchronous thread relative to the main server thread whic
 - The Sync Thread
 
 The Sync thread is the main minecraft thread, it's the same thread the majority of minecraft runs on.
-### NOTE: Minecraft is mostly NOT thread safe and thus you can only access minecraft related things if the packet is processed on the sync thread.
+**NOTE: Minecraft is mostly NOT thread safe and thus you can only access minecraft related things if the packet is processed on the sync thread.**
 
 ## Client Bound Packets
 Client bound packets are packets that are sent to a connected client. You can listen to them like the examples below.

@@ -5,7 +5,6 @@ You can create a packet entity using the builder
 Here are some examples
 ```nginx
 #All of these functionally do the same.
-
 command fakeplayer:
     trigger:
         create new packet player entity at player for all players:

@@ -15,7 +15,7 @@ on packet chunk data packet send netty processed:
 ## Processing
 Packets can be processed on 3 different type of threads.
 ### Netty Threads
-Netty Threads are the same threads that packets are being processed, only on these threads can you cancel or modify the packets. This is because the packets would've otherwise already been processed by the server and thus you can't cancel/modify them. Netty processing should never take too long, otherwise your players' ping will skyrocket (because packets aren't being processed fast enough).
+Netty Threads are the same threads process all packets (sent or received), only on these threads can you cancel or modify the packets. This is because the packets would've otherwise already been processed by the server and thus you can't cancel/modify them. Netty processing should never take too long, otherwise your players' ping will skyrocket (because packets aren't being processed fast enough).
 ### Async Threads
 Async threads are an asynchronous thread relative to the main server thread which minecraft operates on. These are useful for heavy computations because we don't want to lag out the main thread.
 ### The Sync Thread

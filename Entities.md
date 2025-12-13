@@ -25,7 +25,7 @@ command fakeplayer:
 ```
 ## Management
 You can store these entities in variables but you can also use their respective UUID or entity ID.
-```
+```nginx
 command fakeplayer:
     trigger:
         create new packet player entity at player for all players:

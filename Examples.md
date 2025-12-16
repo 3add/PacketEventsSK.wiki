@@ -15,6 +15,7 @@ on join:
     wait 5 seconds
 
     kill {_display} and {_interactable}
+    clear {-interactables::%player's uuid%}
 
 on interact entity receive netty processed:
    if packet entity id of event-packet is not {-interactables::%player's uuid%}:

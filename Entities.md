@@ -29,7 +29,7 @@ You may store these entities in variables or you can reference them by their UUI
 ```applescript
 command spawnfakeplayer:
     trigger:
-        create new packet fake entity at player for all players:
+        create new fake player entity at player for all players:
             set packet skin of the fake entity to player's skin
             add the packet entity uuid of the fake entity to {-uuid::*}
             add the packet entity id of the fake entity to {-id::*}

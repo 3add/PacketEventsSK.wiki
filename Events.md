@@ -31,5 +31,5 @@ Async threads are an asynchronous thread relative to the main server thread whic
 ### The Sync Thread
 The Sync thread is the main Minecraft thread. It's where the majority of Minecraft runs on. **Long sync processing will lag the server.**
 
-> [!IMPORTANT]  
+> [!CAUTION]  
 > **Minecraft is mostly NOT thread safe and thus you can only access Minecraft related things if the packet is processed on the sync thread. It is not possible to check Minecraft things and then cancel or alter the packet.**

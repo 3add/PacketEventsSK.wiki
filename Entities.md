@@ -37,10 +37,10 @@ command spawnfakeplayer:
 command lookup <text>:
     trigger:
         loop {-uuid::*}:
-             if {-uuid::*} contains arg-1 parsed as uuid:
-                  send "Found %packet entity with entity uuid %loop-value%"
+            if {-uuid::*} contains arg-1 parsed as uuid:
+                send "Found %fake entity with uuid loop-value%"
 
         loop {-id::*}:
-             if {-uuid::*} contains arg-1 parsed as integer:
-                  send "Found %packet entity with entity id %loop-value%"
+            if {-id::*} contains arg-1 parsed as integer:
+                send "Found %fake entity with id loop-value%"
 ```

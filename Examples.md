@@ -14,7 +14,7 @@ on join:
 
     wait 5 seconds
 
-    kill {_display} and {_interactable}
+    kill packet entities {_display} and {_interactable}
     clear {-interactables::%player's uuid%}
 
 on interact entity receive netty processed:

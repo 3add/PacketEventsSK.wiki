@@ -5,21 +5,21 @@ You can create a packet entity using the following builder: `create new packet %
 
 All these are functionally the same:
 ```applescript
-command spawnfakeplayer:
+command a:
     trigger:
         create new fake player entity at player for all players:
             set packet skin of the fake entity to player's skin
 
-command spawnfakeplayer:
+command b:
     trigger:
         create new fake player entity at player for all players and store it in {_e}
         set packet skin of {_e} to player's skin
 
-command spawnfakeplayer:
+command c:
     trigger:
-        create new packet player entity and store it in {_e}
+        create new fake player entity and store it in {_e}
         add all players to fake entity viewers of {_e}
-        spawn {_e} at player
+        spawn fake entity {_e} at player
         set packet skin of {_e} to player's skin
 ```
 

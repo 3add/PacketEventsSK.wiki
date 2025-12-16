@@ -7,18 +7,18 @@ All these are functionally the same:
 ```applescript
 command spawnfakeplayer:
     trigger:
-        create new packet player entity at player for all players:
-            set packet skin of the packet entity to player's skin
+        create new fake player entity at player for all players:
+            set packet skin of the fake entity to player's skin
 
 command spawnfakeplayer:
     trigger:
-        create new packet player entity at player for all players and store it in {_e}
+        create new fake player entity at player for all players and store it in {_e}
         set packet skin of {_e} to player's skin
 
 command spawnfakeplayer:
     trigger:
         create new packet player entity and store it in {_e}
-        add all players to packet receivers of {_e}
+        add all players to fake entity viewers of {_e}
         spawn {_e} at player
         set packet skin of {_e} to player's skin
 ```
@@ -29,10 +29,10 @@ You may store these entities in variables or you can reference them by their UUI
 ```applescript
 command spawnfakeplayer:
     trigger:
-        create new packet player entity at player for all players:
-            set packet skin of the packet entity to player's skin
-            add the packet entity uuid of the packet entity to {-uuid::*}
-            add the packet entity id of the packet entity to {-id::*}
+        create new packet fake entity at player for all players:
+            set packet skin of the fake entity to player's skin
+            add the packet entity uuid of the fake entity to {-uuid::*}
+            add the packet entity id of the fake entity to {-id::*}
 
 command lookup <text>:
     trigger:

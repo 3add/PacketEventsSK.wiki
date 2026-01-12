@@ -8,19 +8,19 @@ All these are functionally the same:
 command a:
     trigger:
         create new fake player entity at player for all players:
-            set packet skin of the fake entity to player's skin
+            set fake skin of the fake entity to player's skin
 
 command b:
     trigger:
         create new fake player entity at player for all players and store it in {_e}
-        set packet skin of {_e} to player's skin
+        set fake skin of {_e} to player's skin
 
 command c:
     trigger:
         create new fake player entity and store it in {_e}
         add all players to fake entity viewers of {_e}
         spawn fake entity {_e} at player
-        set packet skin of {_e} to player's skin
+        set fake skin of {_e} to player's skin
 ```
 
 ## Management
@@ -30,9 +30,9 @@ You may store these entities in variables or you can reference them by their UUI
 command spawnfakeplayer:
     trigger:
         create new fake player entity at player for all players:
-            set packet skin of the fake entity to player's skin
-            add the packet entity uuid of the fake entity to {-uuid::*}
-            add the packet entity id of the fake entity to {-id::*}
+            set fake skin of the fake entity to player's skin
+            add the fake entity uuid of the fake entity to {-uuid::*}
+            add the fake entity id of the fake entity to {-id::*}
 
 command lookup <text>:
     trigger:

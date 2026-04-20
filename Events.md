@@ -6,7 +6,7 @@ Packets sent & received by the server can be listened to using packet events
 
 Clientbound packets are packets sent from the server to a connected client. You can listen to them using the following:
 ```applescript
-on packet interact entity packet receive netty processed:
+on packet chunk data packet send netty processed:
     cancel packet
 ```
 
@@ -14,7 +14,7 @@ on packet interact entity packet receive netty processed:
 
 Serverbound packets are packets that are sent from the client to the server. You can listen to them using the following:
 ```applescript
-on packet chunk data packet send netty processed:
+on packet interact entity packet receive netty processed:
     cancel packet
 ```
 

@@ -5,7 +5,7 @@ PacketEventsSK gives developers the ability to manipulate these packets within S
 
 ## Installation
 
-Download the PacketEventsSK plugin jar (available when 1.0 releases) and place it in your server's `plugins/` folder. Then, restart your server.
+Download the PacketEventsSK plugin jar and place it in your server's `plugins/` folder. Then, restart your server.
 > [!IMPORTANT]  
 > PacketEventsSK (as the name implies) requires PacketEvents. Download the latest Spigot release from [their Github](https://github.com/retrooper/packetevents/releases/) and place it in your server's plugins folder.
 

@@ -31,7 +31,7 @@ command spawnfakeplayer:
     trigger:
         create new fake player entity at player for all players:
             set fake skin of the fake entity to player's skin
-            add the fake entity uuid of the fake entity to {-uuid::*}
+            add the fake entity of the fake entity to {-uuid::*}
             add the fake entity id of the fake entity to {-id::*}
 
 command lookup <text>:

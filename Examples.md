@@ -25,7 +25,7 @@ on interact entity receive netty processed:
 <img width="600" height="280" alt="image" src="https://github.com/user-attachments/assets/4d795b54-8cc5-40b8-a91c-3dab386e7120" />
 
 ## Sign Exploit
-This example makes use of a sign exploit described in [MC-265322](https://bugs.mojang.com/browse/MC/issues/MC-265322) and on [wurst wiki](https://wurst.wiki/sign_translation_vulnerability). 
+This example makes use of a sign exploit described in [MC-265322](https://bugs.mojang.com/browse/MC/issues/MC-265322) and on [wurst wiki](https://wurst.wiki/sign_translation_vulnerability). It can be used to see which mods are or aren't installed on a connected player. 
 
 Basically the way it works:
 1. server sends a fake sign with a line having a translatable component or keybind component (WrapperPlayServerBlockChange and WrapperPlayServerBlockEntityData)

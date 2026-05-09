@@ -30,10 +30,10 @@ Based on PacketEventsSK v1.1.0 with SkBee v3.22.1 on Paper v26.1.2
 This example makes use of a sign exploit described in [MC-265322](https://bugs.mojang.com/browse/MC/issues/MC-265322) and on [wurst wiki](https://wurst.wiki/sign_translation_vulnerability). It can be used to see which mods are or aren't installed on a connected player. (and is thus very powerful for anti cheating purposes)
 
 Basically the way it works:
-1. server sends a fake sign with a line having a translatable component or keybind component (WrapperPlayServerBlockChange and WrapperPlayServerBlockEntityData)
-2. server forces the client to open the editor of the sign (WrapperPlayServerOpenSignEditor)
-3. server forces the client to close the editor (WrapperPlayServerCloseWindow)
-4. client closes the editor and as a response sends the "new content" (which is unchanged) to the server (WrapperPlayClientUpdateSign **received by server on line 89**)
+1. server sends a fake sign with a line having a translatable component or keybind component (clientbound block change packet and clientbound block entity data packet)
+2. server forces the client to open the editor of the sign (clientbound open sign editor packet)
+3. server forces the client to close the editor (clientbound close window packet)
+4. client closes the editor and as a response sends the "new content" (which is unchanged) to the server (serverbound update sign packet **received by server on line 57**)
 5. server reads the new content: if it parsed the translatable/keybind component it has the keybind set and thus has the mod otherwise not
 ```applescript
 on load:

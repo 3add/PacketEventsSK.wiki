@@ -25,6 +25,8 @@ on interact entity receive netty processed:
 <img width="600" height="280" alt="image" src="https://github.com/user-attachments/assets/4d795b54-8cc5-40b8-a91c-3dab386e7120" />
 
 ## Sign Exploit
+Based on PacketEventsSK v1.1.0 with SkBee v3.22.1 on Paper v26.1.2
+
 This example makes use of a sign exploit described in [MC-265322](https://bugs.mojang.com/browse/MC/issues/MC-265322) and on [wurst wiki](https://wurst.wiki/sign_translation_vulnerability). It can be used to see which mods are or aren't installed on a connected player. (and is thus very powerful for anti cheating purposes)
 
 Basically the way it works:
@@ -34,28 +36,6 @@ Basically the way it works:
 4. client closes the editor and as a response sends the "new content" (which is unchanged) to the server (WrapperPlayClientUpdateSign **received by server on line 89**)
 5. server reads the new content: if it parsed the translatable/keybind component it has the keybind set and thus has the mod otherwise not
 ```applescript
-using queues
-
-import:
-    # packets
-    com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerOpenSignEditor
-    com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockChange
-    com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCloseWindow
-    com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockEntityData
-
-    # util
-    com.github.retrooper.packetevents.util.Vector3i
-    com.github.retrooper.packetevents.protocol.world.blockentity.BlockEntityTypes
-    com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState
-    com.github.retrooper.packetevents.protocol.world.states.type.StateTypes
-
-    # util - NBT
-    com.github.retrooper.packetevents.protocol.nbt.NBTCompound
-    com.github.retrooper.packetevents.protocol.nbt.NBTString
-    com.github.retrooper.packetevents.protocol.nbt.NBTList
-    com.github.retrooper.packetevents.protocol.nbt.NBTByte
-    com.github.retrooper.packetevents.protocol.nbt.NBTType
-
 on load:
     delete {-blackListedKeybinds::*}
     add "key.freecam.toggle" to {-blackListedKeybinds::*}
@@ -63,82 +43,73 @@ on load:
     add "key.freecam.tripodReset" to {-blackListedKeybinds::*}
     add "key.freecam.configGui" to {-blackListedKeybinds::*}
 
-local function createSignNBT(keybind: string) :: object:
-    set {_lines} to new NBTList(NBTType.STRING) 
-
-    set {_json} to "{""keybind"":""%{_keybind}%""}"
-    set {_emptyJson} to "{""text"":""""}"
-
-    {_lines}.addTag(new NBTString({_json}))
-    {_lines}.addTag(new NBTString({_emptyJson}))
-    {_lines}.addTag(new NBTString({_emptyJson}))
-    {_lines}.addTag(new NBTString({_emptyJson}))
-
-    set {_frontText} to new NBTCompound()
-    {_frontText}.setTag("messages", {_lines})
-    
-    set {_root} to new NBTCompound()
-    {_root}.setTag("front_text", {_frontText})
-
-    return {_root}
-
+function createSignNBT(bind: string) :: nbt compound:
+    set {_nbtString} to "{front_text:{messages:[{""keybind"":""%{_bind}%""},{""text"":""""},{""text"":""""},{""text"":""""}]}}"
+    return nbt compound from {_nbtString}
 
 function startKeybindChecks(p: player):
     set {_uuid} to uuid of {_p}
     
-    # We add every keybind to our list TWICE. 
-    # Why? Because reading a Queue automatically deletes the item.
-    # We need to read it once to send the packet to the player,
-    # and read it a second time to check their answer when they reply!
-    set {_doubleList::*} to empty list
+    delete {-keybindQueue::%{_uuid}%::*}
+    
     loop {-blackListedKeybinds::*}:
-        add loop-value to {_doubleList::*}
-        add loop-value to {_doubleList::*}
+        add loop-value to {-keybindQueue::%{_uuid}%::*}
         
-    # Initialize the queue with the doubled list
-    set {-keybindQueue::%{_uuid}%} to a new queue of {_doubleList::*}
     checkNextKeybind({_p})
 
 function checkNextKeybind(p: player):
     set {_uuid} to uuid of {_p}
-    # POP 1: Removes the first instance to send the packet
-    set {_keybind} to first element of {-keybindQueue::%{_uuid}%}
+    
+    set {_keybind} to first element of {-keybindQueue::%{_uuid}%::*}
     
     if {_keybind} is set:
         check({_p}, {_keybind})
     else:
-        # Queue is empty, player passed all checks
-        delete {-keybindQueue::%{_uuid}%}
+        delete {-keybindQueue::%{_uuid}%::*}
 
 function check(p: player, keybind: string):
-    set {_pos} to new Vector3i(x coord of {_p}, y coord of {_p}, z coord of {_p})
-    set {_blockState} to WrappedBlockState.getDefaultState(StateTypes.OAK_SIGN)
+    set {_pos} to vector of {_p}'s location
 
-    set {_blockPacket} to new WrapperPlayServerBlockChange({_pos}, {_blockState}) # makes the player see block at {_pos} as {_blockstate}
-    set {_setTextPacket} to new WrapperPlayServerBlockEntityData({_pos}, BlockEntityTypes.SIGN, createSignNBT({_keybind})) # adds the necessary nbt data (the sign lines content) to the block at {_pos}
-    set {_signPacket} to new WrapperPlayServerOpenSignEditor({_pos}, true) # forces the player to open the sign editor of the block at {_pos}
-    set {_closeWindowPacket} to new WrapperPlayServerCloseWindow() # forces player to close sign editor (and thus send the data we read which is WrapperPlayClientUpdateSign) see line 89
-    set {_revertBlockPacket} to new WrapperPlayServerBlockChange({_pos}, WrappedBlockState.getDefaultState(StateTypes.AIR)) # makes the player see block at {_pos} as air
+    create a new clientbound block change packet and store it in {_blockPacket}:
+        block position: {_pos}
+        block state: oak sign[]
+
+    create a new clientbound block entity data packet and store it in {_setTextPacket}:
+        block position: {_pos}
+        block entity type: sign block entity type
+        nbt compound: createSignNBT({_keybind})
+
+    create a new clientbound open sign editor packet and store it in {_signPacket}:
+        block position: {_pos}
+        sign side: front
     
-    send packet {_blockPacket}, {_setTextPacket}, {_signPacket}, {_closeWindowPacket} and {_revertBlockPacket} to {_p} # sends the packets (order sensitive)
+    create a new clientbound close window packet and store it in {_closeWindowPacket}
 
-on packet update sign receive sync processed: 
+    create a new clientbound block change packet and store it in {_revertBlockPacket}:
+        block position: {_pos}
+        block state: air[]
+    
+    # Sends the packets (order sensitive)
+    send packet {_blockPacket}, {_setTextPacket}, {_signPacket}, {_closeWindowPacket} and {_revertBlockPacket} to {_p} 
+
+on serverbound update sign packet sync processed: 
     set {_p} to event-player
     set {_uuid} to uuid of {_p}
     
-    if {-keybindQueue::%{_uuid}%} is set:
+    if {-keybindQueue::%{_uuid}%::*} is set:
         
-        # POP 2: Removes the second instance to verify the packet response
-        set {_expected} to first element of {-keybindQueue::%{_uuid}%}
+        set {_firstIndex} to first element of indices of {-keybindQueue::%{_uuid}%::*}
+        set {_expected} to {-keybindQueue::%{_uuid}%::%{_firstIndex}%}
         
+        delete {-keybindQueue::%{_uuid}%::%{_firstIndex}%}
+
         set {_updateSignPacket} to event-packet
         set {_text} to {_updateSignPacket}.getTextLines()[0]
         
         if {_text} is not {_expected}:
-            delete {-keybindQueue::%{_uuid}%}
+            delete {-keybindQueue::%{_uuid}%::*}
             kick {_p} due to "Unsupported client modification detected!"
         else:
-            # Check passed, move to the next keybind in the queue
             wait 1 tick
             if {_p} is online:
                 checkNextKeybind({_p})

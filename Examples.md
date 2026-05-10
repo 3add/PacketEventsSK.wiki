@@ -79,20 +79,20 @@ function check(p: player, keybind: string):
         block entity type: sign block entity type
         nbt compound: createSignNBT({_keybind})
 
-    set {_signPacket} to a new clientbound open sign editor packet:
+    set {_signPacket} to clientbound open sign editor packet:
         block position: {_pos}
         sign side: front
     
-    set {_closeWindowPacket} to a new clientbound close window packet
+    set {_closeWindowPacket} to a clientbound close window packet
 
-    set {_revertBlockPacket} to a new clientbound block change packet:
+    set {_revertBlockPacket} to new clientbound block change packet:
         block position: {_pos}
         block state: air[]
     
     # Sends the packets (order sensitive)
     send packet {_blockPacket}, {_setTextPacket}, {_signPacket}, {_closeWindowPacket} and {_revertBlockPacket} to {_p} 
 
-on serverbound update sign packet sync processed: 
+on serverbound update sign packet async processed: 
     set {_p} to event-player
     set {_uuid} to uuid of {_p}
     
@@ -110,6 +110,7 @@ on serverbound update sign packet sync processed:
             delete {-keybindQueue::%{_uuid}%::*}
             kick {_p} due to "Unsupported client modification detected!"
         else:
+            send "%{_p}% passed keybind check for: %{_expected}%" to console
             wait 1 tick
             if {_p} is online:
                 checkNextKeybind({_p})

@@ -70,22 +70,22 @@ function checkNextKeybind(p: player):
 function check(p: player, keybind: string):
     set {_pos} to vector of {_p}'s location
 
-    create a new clientbound block change packet and store it in {_blockPacket}:
+    set {_blockPacket} to a new clientbound block change packet:
         block position: {_pos}
         block state: oak sign[]
 
-    create a new clientbound block entity data packet and store it in {_setTextPacket}:
+    set {_setTextPacket} to a new clientbound block entity data packet:
         block position: {_pos}
         block entity type: sign block entity type
         nbt compound: createSignNBT({_keybind})
 
-    create a new clientbound open sign editor packet and store it in {_signPacket}:
+    set {_signPacket} to a new clientbound open sign editor packet:
         block position: {_pos}
         sign side: front
     
-    create a new clientbound close window packet and store it in {_closeWindowPacket}
+    set {_closeWindowPacket} to a new clientbound close window packet
 
-    create a new clientbound block change packet and store it in {_revertBlockPacket}:
+    set {_revertBlockPacket} to a new clientbound block change packet:
         block position: {_pos}
         block state: air[]
     

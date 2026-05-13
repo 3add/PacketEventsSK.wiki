@@ -15,14 +15,7 @@ on join:
 
     kill fake entities {_display} and {_interactable}
     clear {-interactables::%player's uuid%}
-
-on interact entity receive netty processed:
-   if fake entity id of event-packet is not {-interactables::%player's uuid%}:
-      stop
-
-   send "Welcome %player's name%"
 ```
-<img width="600" height="280" alt="image" src="https://github.com/user-attachments/assets/4d795b54-8cc5-40b8-a91c-3dab386e7120" />
 
 ## Sign Exploit
 Based on PacketEventsSK v1.1.0 with SkBee v3.22.1 on Paper v26.1.2

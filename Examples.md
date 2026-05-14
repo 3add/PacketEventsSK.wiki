@@ -85,7 +85,8 @@ function check(p: player, keybind: string):
     # Sends the packets (order sensitive)
     send packet {_blockPacket}, {_setTextPacket}, {_signPacket}, {_closeWindowPacket} and {_revertBlockPacket} to {_p} 
 
-on serverbound update sign packet async processed: 
+# sync processed so we can kick on the main thread
+on serverbound update sign packet sync processed:
     set {_p} to event-player
     set {_uuid} to uuid of {_p}
     

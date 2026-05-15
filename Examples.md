@@ -114,6 +114,8 @@ on join:
     startKeybindChecks(player)
 ```
 ## Scrollable GUI
+Based on PacketEventsSK v1.1.1 with SkBee v3.22.1 on Paper v26.1.2
+
 This example makes use of another unintended feature of the minecraft protocol that allows for a scrollable GUI (where the content scrolls with you)
 There are multiple ways of doing this but one of the ways is intercepting a `serverbound select bundle item` packet and based of it's data determining in which direction the client scrolled.
 Works like this:

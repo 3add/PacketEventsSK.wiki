@@ -117,10 +117,10 @@ on join:
 This example makes use of another unintended feature of the minecraft protocol that allows for a scrollable GUI (where the content scrolls with you)
 There are multiple ways of doing this but one of the ways is intercepting a `serverbound select bundle item` packet and based of it's data determining in which direction the client scrolled.
 Works like this:
-1: user scrolls, the mc vanilla client sends `serverbound select bundle item`
-2: the server receives the packet and reads it's content (on line 34-36)
-3: we evaluate if the user scrolled up or down based on the data (line 68-87)
-4: we update the GUI accordingly
+1. user scrolls, the mc vanilla client sends `serverbound select bundle item`
+2. the server receives the packet and reads it's content (on line 34-36)
+3. we evaluate if the user scrolled up or down based on the data (line 68-87)
+4. we update the GUI accordingly
 ```applescript
 command blocks:
     trigger:

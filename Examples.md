@@ -23,10 +23,10 @@ Based on PacketEventsSK v1.1.0 with SkBee v3.22.1 on Paper v26.1.2
 This example makes use of a sign exploit described in [MC-265322](https://bugs.mojang.com/browse/MC/issues/MC-265322) and on [wurst wiki](https://wurst.wiki/sign_translation_vulnerability). It can be used to see which mods are or aren't installed on a connected player. (and is thus very powerful for anti cheating purposes)
 
 Basically the way it works:
-1. server sends a fake sign with a line having a translatable component or keybind component (clientbound block change packet and clientbound block entity data packet)
-2. server forces the client to open the editor of the sign (clientbound open sign editor packet)
-3. server forces the client to close the editor (clientbound close window packet)
-4. client closes the editor and as a response sends the "new content" (which is unchanged) to the server (serverbound update sign packet **received by server on line 57**)
+1. server sends a fake sign with a line having a translatable component or keybind component (`clientbound block change` packet and `clientbound block entity data` packet)
+2. server forces the client to open the editor of the sign (`clientbound open sign editor` packet)
+3. server forces the client to close the editor (`clientbound close window` packet)
+4. client closes the editor and as a response sends the "new content" (which is unchanged) to the server (`serverbound update sign` packet **received by server on line 57**)
 5. server reads the new content: if it parsed the translatable/keybind component it has the keybind set and thus has the mod otherwise not
 ```applescript
 on load:
@@ -112,4 +112,101 @@ on serverbound update sign packet async processed:
 on join:
     wait 3 seconds
     startKeybindChecks(player)
+```
+## Scrollable GUI
+This example makes use of another unintended feature of the minecraft protocol that allows for a scrollable GUI (where the content scrolls with you)
+There are multiple ways of doing this but one of the ways is intercepting a `serverbound select bundle item` packet and based of it's data determining in which direction the client scrolled.
+Works like this:
+1: user scrolls, the mc vanilla client sends `serverbound select bundle item`
+2: the server receives the packet and reads it's content (on line 34-36)
+3: we evaluate if the user scrolled up or down based on the data (line 68-87)
+4: we update the GUI accordingly
+```applescript
+command blocks:
+    trigger:
+        openBlocks(player)
+
+on load:
+    set {-baseBundle} to a bundle with item flags hide additional tooltip
+    add stone, stone, and stone to bundle contents of {-baseBundle}
+
+function openBlocks(p: player, scroll: integer = 0):
+    set {_gui} to a new chest inventory with 6 rows named "Blocks"
+    set {-blocksGui::prevPlayerScroll::%{_p}'s uuid%} to {_scroll}
+    
+    set {_skipAmount} to {_scroll} * 9
+    set {_slot} to 0
+
+    loop blocks:
+        if any:
+            loop-iteration <= {_skipAmount}
+            type of loop-value is air
+        then:
+            continue
+            
+        if {_slot} >= 54:
+            stop loop
+
+        set {_item} to {-baseBundle} named proper case "&f%loop-value%"
+        set item model of {_item} to "%namespaced key of loop-value%"
+        
+        set slot {_slot} of {_gui} to {_item}
+        add 1 to {_slot}
+
+    open {_gui} to {_p}
+
+on inventory click:
+    if name of event-inventory isn't "Blocks":
+        stop
+
+    cancel event
+    send "You clicked on %name of event-item%"
+    
+on serverbound select bundle item sync processed:
+    if name of inventory of player isn't "Blocks":
+        stop
+
+    set {_index} to field selected item index of event-packet
+    set {_slotId} to field slot id of event-packet
+    
+    set {_scroll} to {-blocksGui::prevPlayerScroll::%player's uuid%}
+    set {_action} to getScrollAction({-blocksGui::prevScrollIndex::%{_slotId}%}, {_index}, size of bundle contents of {-baseBundle}) 
+
+    if {_action} is "DONE":
+        clear {-blocksGui::prevScrollIndex::%{_slotId}%}
+        
+    else if {_action} is "UP":
+        clear {-blocksGui::prevScrollIndex::%{_slotId}%}
+        openBlocks(player, {_scroll} + 1)
+        
+    else if {_action} is "DOWN":
+        if {_scroll} > 0:
+            clear {-blocksGui::prevScrollIndex::%{_slotId}%}
+            openBlocks(player, {_scroll} - 1)
+        else:
+            set {-blocksGui::prevScrollIndex::%{_slotId}%} to {_index}
+            
+    else:
+        set {-blocksGui::prevScrollIndex::%{_slotId}%} to {_index}
+
+local function getScrollAction(prevIndex: integer, newIndex: integer, maxIndex: integer) :: string:
+    if {_newIndex} is -1:
+        return "DONE"
+
+    if {_prevIndex} is not set:
+        return "UP" if {_newIndex} is {_maxIndex} - 1 else "DOWN"
+
+    if all:
+        {_newIndex} is {_maxIndex} - 1
+        {_newIndex} is 0
+    then:
+        return "DOWN"
+
+    if all:
+        {_prevIndex} is 0
+        {_newIndex} is {_maxIndex} - 1
+    then:
+        return "UP"
+
+    return "UP" if {_prevIndex} > {_newIndex} else "DOWN"
 ```

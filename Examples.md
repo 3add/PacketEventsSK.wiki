@@ -124,18 +124,18 @@ Works like this:
 3. we evaluate if the user scrolled up or down based on the data (line 68-87)
 4. we update the GUI accordingly
 ```applescript
-command blocks:
-    trigger:
-        openBlocks(player)
-
 on load:
     set {-baseBundle} to a bundle with item flags hide additional tooltip
     add stone, stone, and stone to bundle contents of {-baseBundle}
 
+command blocks:
+    trigger:
+        openBlocks(player)
+
 function openBlocks(p: player, scroll: integer = 0):
-    set {_gui} to a new chest inventory with 6 rows named "Blocks"
-    set {-blocksGui::prevPlayerScroll::%{_p}'s uuid%} to {_scroll}
-    
+    set {_gui} to new chest inventory with 6 rows named "Blocks"
+
+    set {-prevPlayerScroll::%{_p}'s uuid%} to {_scroll}
     set {_skipAmount} to {_scroll} * 9
     set {_slot} to 0
 
@@ -149,57 +149,49 @@ function openBlocks(p: player, scroll: integer = 0):
         if {_slot} >= 54:
             stop loop
 
-        set {_item} to {-baseBundle} named proper case "&f%loop-value%"
-        set item model of {_item} to "%namespaced key of loop-value%"
+        set {_i} to {-baseBundle} named proper case "&f%loop-value%"
+        add stone, dirt and cobblestone to bundle contents of {_i}
+        set item model of {_i} to "%namespaced key of loop-value%"
         
-        set slot {_slot} of {_gui} to {_item}
+        set slot {_slot} of {_gui} to {_i}
+    
         add 1 to {_slot}
 
     open {_gui} to {_p}
-
-on inventory click:
-    if name of event-inventory isn't "Blocks":
-        stop
-
-    cancel event
-    send "You clicked on %name of event-item%"
     
 on serverbound select bundle item sync processed:
-    if name of inventory of player isn't "Blocks":
-        stop
-
     set {_index} to field selected item index of event-packet
     set {_slotId} to field slot id of event-packet
-    
-    set {_scroll} to {-blocksGui::prevPlayerScroll::%player's uuid%}
-    set {_action} to getScrollAction({-blocksGui::prevScrollIndex::%{_slotId}%}, {_index}, size of bundle contents of {-baseBundle}) 
+
+    set {_action} to getScrollAction({-prevScroll::%{_slotId}%}, {_index}, 3)
 
     if {_action} is "DONE":
-        clear {-blocksGui::prevScrollIndex::%{_slotId}%}
-        
-    else if {_action} is "UP":
-        clear {-blocksGui::prevScrollIndex::%{_slotId}%}
-        openBlocks(player, {_scroll} + 1)
-        
-    else if {_action} is "DOWN":
-        if {_scroll} > 0:
-            clear {-blocksGui::prevScrollIndex::%{_slotId}%}
-            openBlocks(player, {_scroll} - 1)
-        else:
-            set {-blocksGui::prevScrollIndex::%{_slotId}%} to {_index}
-            
+        clear {-prevScroll::%{_slotId}%}
     else:
-        set {-blocksGui::prevScrollIndex::%{_slotId}%} to {_index}
+        set {-prevScroll::%{_slotId}%} to {_index}
+        
+    if {_action} is "UP":
+        clear {-prevScroll::%{_slotId}%}
+        openBlocks(player, {-prevPlayerScroll::%player's uuid%} + 1)
+    else if all:
+        {_action} is "DOWN"
+        {-prevPlayerScroll::%player's uuid%} - 1 > 0
+    then:
+        clear {-prevScroll::%{_slotId}%}
+        openBlocks(player, {-prevPlayerScroll::%player's uuid%} - 1)
 
 local function getScrollAction(prevIndex: integer, newIndex: integer, maxIndex: integer) :: string:
     if {_newIndex} is -1:
         return "DONE"
 
-    if {_prevIndex} is not set:
-        return "UP" if {_newIndex} is {_maxIndex} - 1 else "DOWN"
+    if {_prevIndex} is not set: # first scroll
+        if {_newIndex} is {_maxIndex} - 1:
+            return "UP"
+        else if {_newIndex} is 0:
+            return "DOWN"
 
     if all:
-        {_newIndex} is {_maxIndex} - 1
+        {_prevIndex} is {_maxIndex} - 1
         {_newIndex} is 0
     then:
         return "DOWN"
@@ -210,5 +202,8 @@ local function getScrollAction(prevIndex: integer, newIndex: integer, maxIndex: 
     then:
         return "UP"
 
-    return "UP" if {_prevIndex} > {_newIndex} else "DOWN"
+    if {_prevIndex} > {_newIndex}:
+        return "UP"
+    else:
+        return "DOWN"
 ```

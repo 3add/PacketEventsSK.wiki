@@ -85,8 +85,7 @@ function check(p: player, keybind: string):
     # Sends the packets (order sensitive)
     send packet {_blockPacket}, {_setTextPacket}, {_signPacket}, {_closeWindowPacket} and {_revertBlockPacket} to {_p} 
 
-# sync processed so we can kick on the main thread
-on serverbound update sign packet sync processed:
+on serverbound update sign packet async processed:
     set {_p} to event-player
     set {_uuid} to uuid of {_p}
     
@@ -102,6 +101,7 @@ on serverbound update sign packet sync processed:
         
         if {_text} is not {_expected}:
             delete {-keybindQueue::%{_uuid}%::*}
+            wait tick # back on main thread
             kick {_p} due to "Unsupported client modification detected!"
         else:
             send "%{_p}% passed keybind check for: %{_expected}%" to console

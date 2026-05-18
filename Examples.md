@@ -1,5 +1,5 @@
 This page lists examples of things you can do with PacketEventsSK. This page is made for you to understand the syntax and ideas of package management, do not just copy paste the listed content.
-## Welcome Message
+## Confetti
 Based on PacketEventsSK v1.1.2 with SkBee v3.22.1 on Paper v26.1.2
 Created by Crebs huge shoutout!
 

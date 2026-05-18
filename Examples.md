@@ -1,20 +1,55 @@
 This page lists examples of things you can do with PacketEventsSK. This page is made for you to understand the syntax and ideas of package management, do not just copy paste the listed content.
 ## Welcome Message
+Based on PacketEventsSK v1.1.2 with SkBee v3.22.1 on Paper v26.1.2
+Created by Crebs huge shoutout!
+
+Confetti using text displays
 ```applescript
-on join:
-    create new fake text display entity 2 blocks infront of player for player and store it in {_display}:
-        set fake display content of the fake entity to "<rainbow>WELCOME %player's name%"
-        set fake display billboard of the fake entity to center
- 
-    create new fake interaction entity 2 blocks infront of player for player and store it in {_interactable}:
-        set fake interaction height of the fake entity to 1
-        set fake interaction width of the fake entity to 2
-        set {-interactables::%player's uuid%} to fake entity id of the fake entity
+function confetti(p: player):
+    loop 1000 times:
+        confettiPiece({_p})
+        wait 1 tick
 
-    wait 5 seconds
+local function emptyText(loc: location):: fake entity:
 
-    kill fake entities {_display} and {_interactable}
-    clear {-interactables::%player's uuid%}
+    set {_meta} to text display meta data:
+        display content: " "
+        display text shadowed state: true
+        display billboard: center
+        display scale: vector(1.2,1.2,1.2)
+        display translation: vector(-0.03,0.65,0)
+        display background color: rgb(random integer between 0 and 255, random integer between 0 and 255, random integer between 0 and 255)
+        display view range: 1
+        display transform interpolation duration: 2 ticks
+        display interpolation delay: 0 ticks
+
+    return a new fake text display entity:
+        viewers: all players
+        location: {_loc} ~ vector(0,0.5,0)
+        meta: {_meta}
+
+local function confettiPiece(p: player):
+    set {_loc} to {_p}'s location ~ (vector in direction of {_p})*vector(2.5, 2.25, 2.5)
+    set {_e} to emptyText({_loc})
+
+    set {_v} to vector(random number between -0.25 and 0.25, random number between 0.15 and 0.35, random number between -0.25 and 0.25)
+
+    set {_axis} to vector(random number between -1 and 1, random number between -1 and 1, random number between -1 and 1)
+    set {_angle} to random number between 0 and 360
+    set {_spin} to random number between 10 and 25
+
+    run 1 tick later repeating every 2 ticks:
+        add 1 to {_c}
+        if {_c} >= 70:
+            kill fake entity {_e}
+            stop
+
+        set {_v} to ({_v} * vector(0.93, 1, 0.93)) - vector(0, 0.05, 0) + vector(random number between -0.01 and 0.01, 0, random number between -0.01 and 0.01)
+
+        set {_t} to vector(-0.03, 0.65, 0) + {_v}
+        set fake display translation of {_e} to {_t}
+        add {_spin} to {_angle}
+        set fake display left rotation of {_e} to axisAngle({_angle}, {_axis})
 ```
 
 ## Sign Exploit

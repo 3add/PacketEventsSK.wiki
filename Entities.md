@@ -22,6 +22,7 @@ command spawnfakeplayer:
             location: location of player
             viewers: all players
             skin: skin of player
+            name: "test"
         add fake uuid of {_p} to {-uuid::*}
         add fake entity id of {_p} to {-id::*}
 

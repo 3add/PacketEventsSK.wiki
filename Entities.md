@@ -3,24 +3,13 @@ Packet Entities are player-specific entities - only a list of players can see th
 ## Creation
 You can create a packet entity using the following builder: `create new packet %type% entity at %location% for %viewers%`
 
-All these are functionally the same:
+Example:
 ```applescript
-command a:
+command hello:
     trigger:
-        create new fake player entity at player for all players:
-            set fake skin of the fake entity to player's skin
-
-command b:
-    trigger:
-        create new fake player entity at player for all players and store it in {_e}
-        set fake skin of {_e} to player's skin
-
-command c:
-    trigger:
-        create new fake player entity and store it in {_e}
-        add all players to fake entity viewers of {_e}
-        spawn fake entity {_e} at player
-        set fake skin of {_e} to player's skin
+        set {_p} to a new fake player entity:
+            location: location of player
+            viewers: all players
 ```
 
 ## Management
@@ -29,10 +18,12 @@ You may store these entities in variables or you can reference them by their UUI
 ```applescript
 command spawnfakeplayer:
     trigger:
-        create new fake player entity at player for all players:
-            set fake skin of the fake entity to player's skin
-            add the fake uuid of the fake entity to {-uuid::*}
-            add the fake entity id of the fake entity to {-id::*}
+        set {_p} to a new fake player entity:
+            location: location of player
+            viewers: all players
+            skin: skin of player
+        add fake uuid of {_p} to {-uuid::*}
+        add fake entity id of {_p} to {-id::*}
 
 command lookup <text>:
     trigger:

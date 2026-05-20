@@ -1,6 +1,6 @@
 This page lists examples of things you can do with PacketEventsSK. This page is made for you to understand the syntax and ideas of package management, do not just copy paste the listed content.
 ## Confetti
-Based on PacketEventsSK v1.1.2 with SkBee v3.22.1 on Paper v26.1.2
+Based on PacketEventsSK v1.1.3 with SkBee v3.22.1 on Paper v26.1.2
 Created by Crebs huge shoutout!
 
 Confetti using text displays
@@ -47,13 +47,13 @@ local function confettiPiece(p: player):
         set {_v} to ({_v} * vector(0.93, 1, 0.93)) - vector(0, 0.05, 0) + vector(random number between -0.01 and 0.01, 0, random number between -0.01 and 0.01)
 
         set {_t} to vector(-0.03, 0.65, 0) + {_v}
-        set fake display translation of {_e} to {_t}
+        set meta display translation of {_e} to {_t}
         add {_spin} to {_angle}
-        set fake display left rotation of {_e} to axisAngle({_angle}, {_axis})
+        set meta display left rotation of {_e} to axisAngle({_angle}, {_axis})
 ```
 
 ## Sign Exploit
-Based on PacketEventsSK v1.1.0 with SkBee v3.22.1 on Paper v26.1.2
+Based on PacketEventsSK v1.1.3 with SkBee v3.23.0 on Paper v26.1.2
 
 This example makes use of a sign exploit described in [MC-265322](https://bugs.mojang.com/browse/MC/issues/MC-265322) and on [wurst wiki](https://wurst.wiki/sign_translation_vulnerability). It can be used to see which mods are or aren't installed on a connected player. (and is thus very powerful for anti cheating purposes)
 
@@ -120,7 +120,7 @@ function check(p: player, keybind: string):
     # Sends the packets (order sensitive)
     send packet {_blockPacket}, {_setTextPacket}, {_signPacket}, {_closeWindowPacket} and {_revertBlockPacket} to {_p} 
 
-on serverbound update sign packet async processed:
+on serverbound update sign packet sync processed:
     set {_p} to event-player
     set {_uuid} to uuid of {_p}
     
@@ -132,11 +132,10 @@ on serverbound update sign packet async processed:
         delete {-keybindQueue::%{_uuid}%::%{_firstIndex}%}
 
         set {_updateSignPacket} to event-packet
-        set {_text} to {_updateSignPacket}.getTextLines()[0]
-        
+        set {_text} to first element of packet sign lines of event-packet
+
         if {_text} is not {_expected}:
             delete {-keybindQueue::%{_uuid}%::*}
-            wait tick # back on main thread
             kick {_p} due to "Unsupported client modification detected!"
         else:
             send "%{_p}% passed keybind check for: %{_expected}%" to console
@@ -149,7 +148,7 @@ on join:
     startKeybindChecks(player)
 ```
 ## Scrollable GUI
-Based on PacketEventsSK v1.1.1 with SkBee v3.22.1 on Paper v26.1.2
+Based on PacketEventsSK v1.1.3 with SkBee v3.23.0 on Paper v26.1.2
 
 This example makes use of another unintended feature of the minecraft protocol that allows for a scrollable GUI (where the content scrolls with you)
 There are multiple ways of doing this but one of the ways is intercepting a `serverbound select bundle item` packet and based of it's data determining in which direction the client scrolled.
@@ -195,8 +194,8 @@ function openBlocks(p: player, scroll: integer = 0):
     open {_gui} to {_p}
     
 on serverbound select bundle item sync processed:
-    set {_index} to field selected item index of event-packet
-    set {_slotId} to field slot id of event-packet
+    set {_index} to packet selected item index of event-packet
+    set {_slotId} to packet slot id of event-packet
 
     set {_action} to getScrollAction({-prevScroll::%{_slotId}%}, {_index}, 3)
 

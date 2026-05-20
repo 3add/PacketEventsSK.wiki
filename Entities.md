@@ -1,8 +1,6 @@
 Packet Entities are player-specific entities - only a list of players can see the entity
 
 ## Creation
-You can create a packet entity using the following builder: `create new packet %type% entity at %location% for %viewers%`
-
 Example:
 ```applescript
 command hello:

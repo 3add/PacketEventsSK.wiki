@@ -2,7 +2,6 @@ This page lists examples of things you can do with PacketEventsSK. This page is 
 ## Welcome
 Based on PacketEventsSK v1.1.3 with SkBee v3.23.0 on Paper v26.1.2
 ```applescript
-
 on join:
     set {_p} to player
 
@@ -15,14 +14,14 @@ on join:
         viewers: player
         meta: {_meta}
  
-    set {_interactionMeta} to a new fake text display meta:
+    set {_interactionMeta} to a new fake interaction meta:
         interaction height: 1
         interaction width: 2
 
     set {_interactable} to a new fake interaction entity:
         location: location 2 blocks infront of player
         viewers: player
-        #meta: {_interactionMeta}
+        meta: {_interactionMeta}
 
     set {-interactables::%{_p}'s uuid%} to fake entity id of {_interactable}
 

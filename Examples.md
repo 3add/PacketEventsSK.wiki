@@ -48,6 +48,7 @@ on serverbound interact entity:
 Based on PacketEventsSK v1.1.4 with SkBee v3.23.0 on Paper v26.1.2
 
 This examples can be used to hide things such as coordinates from players' f3 menus. It's a rather simple example.
+Full list can be found here: https://minecraft.wiki/w/Debug_screen#Information_lines (more info on entity status can be found here: https://minecraft.wiki/w/Java_Edition_protocol/Entity_statuses)
 ```applescript
 # hides certain things (including XYZ) from the f3 menu
 command toggleDebug:

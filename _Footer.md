@@ -1,1 +1,2 @@
-The guide was written by 3add and AmazinAxel
+> [!IMPORTANT]  
+> This is no longer the supported wiki, please refer to https://docs.packeteventssk.threeadd.dev/
